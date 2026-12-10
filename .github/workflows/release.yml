@@ -1,0 +1,65 @@
+name: Release
+
+# Push a version tag (git tag v1.1.0 && git push origin v1.1.0) to build the Windows zip and publish a GitHub release.
+# Run it by hand from the Actions tab to only build the zip (it is attached to the run, nothing is published).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Check the levels are beatable
+        shell: pwsh
+        run: |
+          dotnet build FrostbiteRun.slnx -c Release
+          dotnet run --project FrostbiteRun -c Release --no-build -- --verify "$env:RUNNER_TEMP/verify.txt"
+          if (Select-String -Path "$env:RUNNER_TEMP/verify.txt" -Pattern "solvable NO") { throw "A level cannot be completed" }
+
+      - name: Publish (self-contained, no .NET install needed)
+        shell: pwsh
+        run: |
+          # a folder, not a single file: MonoGame has to find its native SDL2 library next to the exe
+          dotnet publish FrostbiteRun/FrostbiteRun.csproj -c Release -r win-x64 --self-contained true -o publish/FrostbiteRun
+          Remove-Item publish/FrostbiteRun/*.pdb -ErrorAction SilentlyContinue
+          Copy-Item README.md, LICENSE publish/FrostbiteRun/
+          $name = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { 'dev' }
+          Compress-Archive -Path publish/FrostbiteRun -DestinationPath "FrostbiteRun-$name-win-x64.zip"
+          "ZIP=FrostbiteRun-$name-win-x64.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Smoke test the published exe
+        shell: pwsh
+        run: |
+          # renders one frame to a PNG (software GL is not available on the runner, so only run if it can start)
+          $p = Start-Process publish/FrostbiteRun/FrostbiteRun.exe -ArgumentList '--dumpsfx', $env:RUNNER_TEMP -PassThru -Wait
+          "exit code $($p.ExitCode)"
+        continue-on-error: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP }}
+          path: ${{ env.ZIP }}
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:GITHUB_REF_NAME 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME $env:ZIP --clobber
+          } else {
+            gh release create $env:GITHUB_REF_NAME $env:ZIP --title "Frostbite Run $($env:GITHUB_REF_NAME.TrimStart('v'))" --generate-notes
+          }
