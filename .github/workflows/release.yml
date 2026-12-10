@@ -37,14 +37,14 @@ jobs:
           # no version in the file name, so .../releases/latest/download/FrostbiteRun-win-x64.zip always works
           Compress-Archive -Path publish/FrostbiteRun -DestinationPath FrostbiteRun-win-x64.zip
 
-      - name: Smoke test the published exe
+      - name: Check the published folder
         shell: pwsh
         run: |
-          # starts the published exe with the headless sound-export flag, which proves the self-contained build launches
-          $out = & publish/FrostbiteRun/FrostbiteRun.exe --dumpsfx $env:RUNNER_TEMP 2>&1 | Out-String
-          "exit code $LASTEXITCODE"
-          $out.Substring(0, [Math]::Min(1500, $out.Length))
-        continue-on-error: true
+          # (the runner has no OpenGL, so the game itself can't be started here)
+          foreach ($f in 'FrostbiteRun.exe', 'SDL2.dll', 'openal.dll', 'FrostbiteRun.dll') {
+            if (-not (Test-Path "publish/FrostbiteRun/$f")) { throw "Missing from the build: $f" }
+          }
+          "build folder looks complete"
 
       - uses: actions/upload-artifact@v4
         with:
