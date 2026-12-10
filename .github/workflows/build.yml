@@ -1,0 +1,27 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build FrostbiteRun.slnx -c Release
+
+      # The level checker bot runs with no window: it fails the build if any of the 12 levels can't be beaten.
+      - name: Verify all levels are beatable
+        shell: pwsh
+        run: |
+          dotnet run --project FrostbiteRun -c Release --no-build -- --verify "$env:RUNNER_TEMP/verify.txt"
+          Get-Content "$env:RUNNER_TEMP/verify.txt"
+          if (Select-String -Path "$env:RUNNER_TEMP/verify.txt" -Pattern "solvable NO") { throw "A level cannot be completed" }
+          if ((Get-Content "$env:RUNNER_TEMP/verify.txt").Count -ne 12) { throw "Expected 12 levels" }
