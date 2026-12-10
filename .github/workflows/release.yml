@@ -41,7 +41,8 @@ jobs:
       - name: Smoke test the published exe
         shell: pwsh
         run: |
-          # renders one frame to a PNG (software GL is not available on the runner, so only run if it can start)
+          # starts the published exe with the headless sound-export flag, which proves the self-contained build launches
+          # (it still loads MonoGame's native libraries; there is no display on the runner, so it never opens a window)
           $p = Start-Process publish/FrostbiteRun/FrostbiteRun.exe -ArgumentList '--dumpsfx', $env:RUNNER_TEMP -PassThru -Wait
           "exit code $($p.ExitCode)"
         continue-on-error: true
