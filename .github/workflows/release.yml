@@ -41,8 +41,9 @@ jobs:
         shell: pwsh
         run: |
           # starts the published exe with the headless sound-export flag, which proves the self-contained build launches
-          $p = Start-Process publish/FrostbiteRun/FrostbiteRun.exe -ArgumentList '--dumpsfx', $env:RUNNER_TEMP -PassThru -Wait
-          "exit code $($p.ExitCode)"
+          $out = & publish/FrostbiteRun/FrostbiteRun.exe --dumpsfx $env:RUNNER_TEMP 2>&1 | Out-String
+          "exit code $LASTEXITCODE"
+          $out.Substring(0, [Math]::Min(1500, $out.Length))
         continue-on-error: true
 
       - uses: actions/upload-artifact@v4
