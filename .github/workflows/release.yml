@@ -117,7 +117,6 @@ jobs:
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict "$APP" && echo "signature ok"
 
-          cp README.md LICENSE .
           ditto -c -k --keepParent "$APP" "${{ matrix.zip }}"
           ls -la "${{ matrix.zip }}"
           echo "--- app contents"
