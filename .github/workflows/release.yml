@@ -34,9 +34,9 @@ jobs:
           dotnet publish FrostbiteRun/FrostbiteRun.csproj -c Release -r win-x64 --self-contained true -o publish/FrostbiteRun
           Remove-Item publish/FrostbiteRun/*.pdb -ErrorAction SilentlyContinue
           Copy-Item README.md, LICENSE publish/FrostbiteRun/
-          $name = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { 'dev' }
-          Compress-Archive -Path publish/FrostbiteRun -DestinationPath "FrostbiteRun-$name-win-x64.zip"
-          "ZIP=FrostbiteRun-$name-win-x64.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # no version in the file name, so .../releases/latest/download/FrostbiteRun-win-x64.zip always works
+          Compress-Archive -Path publish/FrostbiteRun -DestinationPath FrostbiteRun-win-x64.zip
+          "ZIP=FrostbiteRun-win-x64.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Smoke test the published exe
         shell: pwsh

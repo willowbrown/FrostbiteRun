@@ -3,7 +3,7 @@
 ![Level 7, Blizzard Ridge](docs/gameplay.png)
 
 ## Download
-**[Download for Windows (64-bit)](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-1.0.0-win-x64.zip)**, unzip it anywhere and run `FrostbiteRun.exe`. Nothing else needs to be installed. All releases are on the [releases page](https://github.com/willowbrown/FrostbiteRun/releases).
+**[Download for Windows (64-bit)](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-win-x64.zip)**, unzip it anywhere and run `FrostbiteRun.exe`. Nothing else needs to be installed. All releases are on the [releases page](https://github.com/willowbrown/FrostbiteRun/releases).
 
 ![Title screen and level select](docs/title.png)
 
