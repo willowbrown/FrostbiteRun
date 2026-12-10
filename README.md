@@ -78,3 +78,6 @@ Reach the flag at the end of each level.
 - `FrostbiteGame.cs` - window, input, level flow, HUD
 
 Command-line options for automated checks: `--level N --x X --run --kill --frames F --shot file.png`
+
+## License
+MIT, see [LICENSE](LICENSE).
