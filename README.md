@@ -1,5 +1,12 @@
 # Frostbite Run (MonoGame / Visual Studio)
 
+![Level 7, Blizzard Ridge](docs/gameplay.png)
+
+## Download
+**[Download for Windows (64-bit)](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-1.0.0-win-x64.zip)**, unzip it anywhere and run `FrostbiteRun.exe`. Nothing else needs to be installed. All releases are on the [releases page](https://github.com/willowbrown/FrostbiteRun/releases).
+
+![Title screen and level select](docs/title.png)
+
 A snowy side-scroller with twelve levels, each harder than the last (four themes, three tints each). Gaps widen, platforms shrink, floor spikes, ceiling icicles and exploding snowflakes multiply. `LevelGen.cs` builds them, and `LevelVerifier.cs` is a bot that proves each one is beatable (`FrostbiteRun.exe --verify report.txt`). Plain C# on .NET 10 + MonoGame (DesktopGL).
 All art is generated in code, so there are no assets or content pipeline.
 
