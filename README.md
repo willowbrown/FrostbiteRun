@@ -3,8 +3,10 @@
 ![Level 7, Blizzard Ridge](docs/gameplay.png)
 
 ## Download
-**[Download for Windows (64-bit)](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-win-x64.zip)**, unzip it anywhere and run `FrostbiteRun.exe`. Nothing else needs to be installed.
-**Mac:** [Apple Silicon](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-macOS-AppleSilicon.zip) (M1 and later) or [Intel](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-macOS-Intel.zip). Unzip, drag **FrostbiteRun** to Applications, then right-click it and choose **Open** the first time, because the app isn't signed with an Apple developer certificate.
+**[Download the Windows installer (64-bit)](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-Setup.exe)**, run it and start Frostbite Run from the Start menu. Nothing else needs to be installed. Prefer no installer? Get the [portable zip](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-win-x64.zip), unzip it anywhere and run `FrostbiteRun.exe`. (Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.)
+
+**Mac:** download the disk image for your Mac, [Apple Silicon](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-macOS-AppleSilicon.dmg) (M1 and later) or [Intel](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-macOS-Intel.dmg), open it and drag **Frostbite Run** onto Applications. The first time, right-click the app and choose **Open**, because it isn't signed with an Apple developer certificate. (Zips: [Apple Silicon](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-macOS-AppleSilicon.zip), [Intel](https://github.com/willowbrown/FrostbiteRun/releases/latest/download/FrostbiteRun-macOS-Intel.zip).)
+
 All releases are on the [releases page](https://github.com/willowbrown/FrostbiteRun/releases).
 
 ![Title screen and level select](docs/title.png)
