@@ -37,6 +37,21 @@ jobs:
           # no version in the file name, so .../releases/latest/download/FrostbiteRun-win-x64.zip always works
           Compress-Archive -Path publish/FrostbiteRun -DestinationPath FrostbiteRun-win-x64.zip
 
+      - name: Build the installer (FrostbiteRun-Setup.exe)
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          $ver = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          & $iscc "/DAppVersion=$ver" "/DSourceDir=$PWD\publish\FrostbiteRun" installer\FrostbiteRun.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+          Move-Item publish\FrostbiteRun-Setup.exe .
+          Get-Item FrostbiteRun-Setup.exe | Select-Object Name, Length
+
       - name: Check the published folder
         shell: pwsh
         run: |
@@ -48,8 +63,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FrostbiteRun-win-x64.zip
-          path: FrostbiteRun-win-x64.zip
+          name: windows-files
+          path: |
+            FrostbiteRun-win-x64.zip
+            FrostbiteRun-Setup.exe
 
   mac:
     runs-on: macos-latest
@@ -59,8 +76,10 @@ jobs:
         include:
           - rid: osx-arm64
             zip: FrostbiteRun-macOS-AppleSilicon.zip
+            dmg: FrostbiteRun-macOS-AppleSilicon.dmg
           - rid: osx-x64
             zip: FrostbiteRun-macOS-Intel.zip
+            dmg: FrostbiteRun-macOS-Intel.dmg
     steps:
       - uses: actions/checkout@v4
 
@@ -120,6 +139,15 @@ jobs:
 
           ditto -c -k --keepParent "$APP" "${{ matrix.zip }}"
           ls -la "${{ matrix.zip }}"
+
+          # disk image: open it and drag Frostbite Run onto Applications
+          mkdir dmgroot
+          cp -R "$APP" dmgroot/
+          ln -s /Applications dmgroot/Applications
+          cp "$APP/Contents/Resources/AppIcon.icns" dmgroot/.VolumeIcon.icns
+          SetFile -a C dmgroot || true     # use that file as the icon of the opened disk
+          hdiutil create -volname "Frostbite Run" -srcfolder dmgroot -ov -format UDZO "${{ matrix.dmg }}"
+          ls -la "${{ matrix.dmg }}"
           echo "--- app contents"
           ls "$APP/Contents/MacOS" | head -30
 
@@ -133,8 +161,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.zip }}
-          path: ${{ matrix.zip }}
+          name: mac-${{ matrix.rid }}
+          path: |
+            ${{ matrix.zip }}
+            ${{ matrix.dmg }}
 
   publish:
     needs: [windows, mac]
@@ -156,7 +186,7 @@ jobs:
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" --title "Frostbite Run ${GITHUB_REF_NAME#v}" --generate-notes
           fi
-          for f in dist/*.zip; do
+          for f in dist/*; do
             for attempt in 1 2 3; do
               gh release upload "$GITHUB_REF_NAME" "$f" --clobber && break
               echo "upload of $f failed (attempt $attempt)"; sleep 10
