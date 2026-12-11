@@ -24,16 +24,16 @@ namespace FrostbiteRun
         public Color C;
     }
 
-    /// <summary>Ceiling icicle: shakes when you approach, then drops. Deadly if it hits you.</summary>
+    /// <summary>Ceiling icicle: shakes when you approach, slides to where you are heading, then drops. Deadly if it hits you.</summary>
     public class Icicle
     {
-        public float X, Len, Cy, OffX, Vy, T, TriggerDist;
+        public float X, HomeX, Len, Cy, OffX, Vy, T, TriggerDist;
         public int St;           // 0 wait, 1 shake, 2 fall
         public bool Gone;
 
         public Icicle(float x, float ceilingY, float len)
         {
-            X = x; Len = len;
+            X = HomeX = x; Len = len;
             Cy = ceilingY - len / 2f + 0.05f;
             TriggerDist = Level.R(3.0f, 4.2f) + 1.6f * Director.Effective;   // smarter: drops from further out
         }
@@ -55,8 +55,14 @@ namespace FrostbiteRun
                 OffX = MathF.Sin(T * 50f) * MathF.Min(0.06f, 0.01f + T * 0.05f);
                 float h = Director.Effective;
                 // aim: it leads the player, so it falls where you will be, not where you are
-                float lead = p.Vx * (0.25f + 0.35f * h);
-                if (T > 0.4f - 0.18f * h && X - (p.X + lead) < TriggerDist) { St = 2; Vy = -3f - 5f * h; OffX = 0f; Sfx.Crack(X, lv.CamX); }
+                // smart icicle: it creeps along the ceiling toward where you will land, then drops on that spot
+                float smart = 0.5f + 0.5f * h;
+                float target = p.X + p.Vx * 0.55f * (0.8f + 0.4f * smart);
+                float step = (4f + 5f * smart) * dt;
+                X = Math.Clamp(X + Math.Clamp(target - X, -step, step), HomeX - 4f, HomeX + 4f);
+                bool aligned = MathF.Abs(target - X) < 0.35f;
+                bool passed = p.X > HomeX + 1.0f;
+                if (T > 0.4f - 0.18f * h && ((aligned && X - p.X < TriggerDist) || passed || T > 2.5f)) { St = 2; Vy = -3f - 5f * h; OffX = 0f; Sfx.Crack(X, lv.CamX); }
             }
             else
             {

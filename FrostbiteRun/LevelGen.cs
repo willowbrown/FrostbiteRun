@@ -36,7 +36,7 @@ namespace FrostbiteRun
         };
 
         // The seed that was verified for each level (found with --tune). Change a number to get a different layout.
-        static readonly int[] Attempts = { 0, 30, 1, 1, 25, 6, 2, 34, 17, 7, 6, 1 };
+        static readonly int[] Attempts = { 26, 30, 14, 10, 2, 10, 2, 6, 2, 11, 16, 0 };
 
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 
@@ -65,10 +65,10 @@ namespace FrostbiteRun
             return res.Solvable ? bestAttempt : -1;
         }
 
-        public static int MarginEasy = 110, MarginHard = 14;
+        public static int MarginEasy = 80, MarginHard = 10;
 
-        /// <summary>Difficulty 0..1 for level i. Starts at 0.55 so even level 1 is a real challenge; level 12 is 1.</summary>
-        public static float Diff(int i) { return 0.55f + 0.45f * (i / 11f); }
+        /// <summary>Difficulty 0..1 for level i. Starts at 0.72 so even level 1 is a real challenge; level 12 is 1.</summary>
+        public static float Diff(int i) { return 0.72f + 0.28f * (i / 11f); }
 
         // ------------------------------------------------------------------------------------------------
 
@@ -104,7 +104,7 @@ namespace FrostbiteRun
             def.GoalX = finalX + 6f;
 
             // ---- floor icicles (only landing on a tip kills)
-            int groups = (int)MathF.Round(Lerp(2f, 16f, d));
+            int groups = (int)MathF.Round(Lerp(6f, 18f, d));
             int maxN = (int)MathF.Round(Lerp(2f, 5f, d));
             float leftFree = Lerp(2.0f, 0.9f, d), rightFree = 0.8f;
             for (int placed = 0, tries = 0; placed < groups && tries < groups * 20; tries++)
@@ -145,13 +145,13 @@ namespace FrostbiteRun
             }
 
             // ---- ceiling icicles, spread along the level
-            int icicles = (int)MathF.Round(Lerp(4f, 20f, d));
+            int icicles = (int)MathF.Round(Lerp(8f, 26f, d));
             float from = 13f, to = finalX + 3f;
             for (int k = 0; k < icicles; k++)
                 def.Icicles.Add(from + (to - from) * (k + 0.5f) / icicles + R(-1f, 1f));
 
             // ---- exploding snowflakes
-            def.DeadlyEvery = Lerp(7f, 1.0f, d);
+            def.DeadlyEvery = Lerp(5f, 0.8f, d);
 
             // ---- ceiling height clears the tallest ledge
             float maxTop = 2.8f;
