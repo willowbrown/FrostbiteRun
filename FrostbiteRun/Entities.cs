@@ -57,9 +57,9 @@ namespace FrostbiteRun
                 // aim: it leads the player, so it falls where you will be, not where you are
                 // smart icicle: it creeps along the ceiling toward where you will land, then drops on that spot
                 float smart = 0.5f + 0.5f * h;
-                float target = p.X + p.Vx * 0.55f * (0.8f + 0.4f * smart);
+                float target = p.X + p.Vx * 0.55f * (0.35f + 0.65f * h);   // calm: aims short and sloppy, hot: leads you exactly
                 float step = (4f + 5f * smart) * dt;
-                X = Math.Clamp(X + Math.Clamp(target - X, -step, step), HomeX - 4f, HomeX + 4f);
+                X = Math.Clamp(X + Math.Clamp(target - X, -step, step), HomeX - 3f, HomeX + 3f);
                 bool aligned = MathF.Abs(target - X) < 0.35f;
                 bool passed = p.X > HomeX + 1.0f;
                 if (T > 0.4f - 0.18f * h && ((aligned && X - p.X < TriggerDist) || passed || T > 2.5f)) { St = 2; Vy = -3f - 5f * h; OffX = 0f; Sfx.Crack(X, lv.CamX); }

@@ -96,6 +96,8 @@ namespace FrostbiteRun
             ImpactSpeed = -vyBefore;
         }
 
+        public Player Clone() { return (Player)MemberwiseClone(); }
+
         public void Draw()
         {
             float f = Face;

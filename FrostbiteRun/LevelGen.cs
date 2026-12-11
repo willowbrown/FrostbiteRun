@@ -145,10 +145,11 @@ namespace FrostbiteRun
             }
 
             // ---- ceiling icicles, spread along the level
-            int icicles = (int)MathF.Round(Lerp(8f, 26f, d));
+            int icicles = (int)MathF.Round(Lerp(6f, 20f, d));
             float from = 13f, to = finalX + 3f;
+            icicles = Math.Min(icicles, (int)((to - from) / 5f));      // at least ~5 units between icicles, so they never gang up
             for (int k = 0; k < icicles; k++)
-                def.Icicles.Add(from + (to - from) * (k + 0.5f) / icicles + R(-1f, 1f));
+                def.Icicles.Add(from + (to - from) * (k + 0.5f) / icicles + R(-0.6f, 0.6f));
 
             // ---- exploding snowflakes
             def.DeadlyEvery = Lerp(8f, 1.6f, d);
