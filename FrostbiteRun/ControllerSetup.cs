@@ -26,10 +26,10 @@ namespace FrostbiteRun
         const int RowCount = 7;
         static readonly string[] Labels = { "Jump", "Restart level", "Stick dead zone", "Rumble on death", "Sound volume", "Reset to defaults", "Close" };
 
-        // buttons that can be assigned (Start and Back are reserved for confirm / this menu)
+        // buttons that can be assigned (B is unused; Start and Back are reserved for confirm / this menu)
         static readonly Buttons[] Bindable =
         {
-            Buttons.A, Buttons.B, Buttons.X, Buttons.Y, Buttons.LeftShoulder, Buttons.RightShoulder,
+            Buttons.A, Buttons.X, Buttons.Y, Buttons.LeftShoulder, Buttons.RightShoulder,
             Buttons.LeftTrigger, Buttons.RightTrigger, Buttons.LeftStick, Buttons.RightStick
         };
 
@@ -74,7 +74,7 @@ namespace FrostbiteRun
             bool left = KP(Keys.Left) || GP(Buttons.DPadLeft) || StickEdge(gs.ThumbSticks.Left.X, pg.ThumbSticks.Left.X, -1f);
             bool right = KP(Keys.Right) || GP(Buttons.DPadRight) || StickEdge(gs.ThumbSticks.Left.X, pg.ThumbSticks.Left.X, 1f);
             bool ok = KP(Keys.Enter) || KP(Keys.Space) || GP(Buttons.A);
-            bool back = KP(Keys.Escape) || KP(Keys.F1) || GP(Buttons.B) || GP(Buttons.Back) || GP(Buttons.Start);
+            bool back = KP(Keys.Escape) || KP(Keys.F1) || GP(Buttons.Back) || GP(Buttons.Start);
 
             if (back) { Sfx.Back(); Close(); return; }
             if (up) { row = (row + RowCount - 1) % RowCount; Sfx.Tick(); }

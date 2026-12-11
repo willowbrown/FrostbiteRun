@@ -36,7 +36,7 @@ namespace FrostbiteRun
         };
 
         // The seed that was verified for each level (found with --tune). Change a number to get a different layout.
-        static readonly int[] Attempts = { 25, 16, 6, 38, 14, 22, 9, 5, 7, 36, 5, 1 };
+        static readonly int[] Attempts = { 0, 30, 1, 1, 25, 6, 2, 34, 17, 7, 6, 1 };
 
         public static float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 
@@ -65,10 +65,10 @@ namespace FrostbiteRun
             return res.Solvable ? bestAttempt : -1;
         }
 
-        public static int MarginEasy = 170, MarginHard = 14;
+        public static int MarginEasy = 110, MarginHard = 14;
 
-        /// <summary>Difficulty 0..1 for level i. Starts at 0.3 so even level 1 is a real challenge; level 12 is 1.</summary>
-        public static float Diff(int i) { return 0.3f + 0.7f * (i / 11f); }
+        /// <summary>Difficulty 0..1 for level i. Starts at 0.55 so even level 1 is a real challenge; level 12 is 1.</summary>
+        public static float Diff(int i) { return 0.55f + 0.45f * (i / 11f); }
 
         // ------------------------------------------------------------------------------------------------
 

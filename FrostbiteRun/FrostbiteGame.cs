@@ -107,7 +107,7 @@ namespace FrostbiteRun
 
             bool start = Pressed(Keys.Enter) || Pressed(Keys.Space) || PadPressed(Buttons.A) || PadPressed(Buttons.Start) || PadPressed(settings.Jump) || click;
             if (start) { Sfx.Select(); LoadLevel(menuSel); }
-            if (Pressed(Keys.Escape) || PadPressed(Buttons.B)) Exit();
+            if (Pressed(Keys.Escape)) Exit();
         }
 
         void DrawTitle()
@@ -349,7 +349,7 @@ namespace FrostbiteRun
             stateTime += dt;
             introTime += dt;
 
-            if (Pressed(Keys.Escape) || PadPressed(Buttons.B)) { ShowTitle(levelIndex); base.Update(gameTime); return; }
+            if (Pressed(Keys.Escape)) { ShowTitle(levelIndex); base.Update(gameTime); return; }
             if (Pressed(Keys.R) || PadPressed(settings.Restart)) LoadLevel(levelIndex);
             for (int k = 0; k < 9; k++) if (Pressed(Keys.D1 + k)) LoadLevel(k);          // 1-9
             if (Pressed(Keys.D0)) LoadLevel(9);                                           // 0 = level 10
