@@ -50,6 +50,8 @@ jobs:
           & $iscc "/DAppVersion=$ver" "/DSourceDir=$PWD\publish\FrostbiteRun" installer\FrostbiteRun.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
           Move-Item publish\FrostbiteRun-Setup.exe .
+          # the installer inside a zip too, for browsers and virus scanners that refuse to download a bare .exe
+          Compress-Archive -Path FrostbiteRun-Setup.exe -DestinationPath FrostbiteRun-Setup.zip -Force
           Get-Item FrostbiteRun-Setup.exe | Select-Object Name, Length
 
       - name: Check the published folder
@@ -67,6 +69,7 @@ jobs:
           path: |
             FrostbiteRun-win-x64.zip
             FrostbiteRun-Setup.exe
+            FrostbiteRun-Setup.zip
 
   mac:
     runs-on: macos-latest
