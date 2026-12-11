@@ -17,6 +17,8 @@
   <ItemGroup>
     <!-- window / title-bar icon: MonoGame (SDL) looks for an embedded resource named Icon.bmp -->
     <EmbeddedResource Include="Icon.bmp" LogicalName="Icon.bmp" />
+    <!-- the taunting voice (see Taunts.cs) -->
+    <EmbeddedResource Include="Voice\*.wav" LogicalName="Voice.%(Filename).wav" />
   </ItemGroup>
 
   <ItemGroup>

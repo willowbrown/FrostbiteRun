@@ -229,6 +229,7 @@ namespace FrostbiteRun
             sb = new SpriteBatch(GraphicsDevice);
             Gfx.Init(GraphicsDevice, sb);
             Sfx.Init();
+            Taunts.Init();
             ApplyVolume();
             if (dumpSfx != null)
             {
@@ -255,6 +256,7 @@ namespace FrostbiteRun
 
         void LoadLevel(int index)
         {
+            Taunts.Clear();
             levelIndex = index;
             level = new Level(index);
             Director.StartLevel(index);
@@ -337,6 +339,8 @@ namespace FrostbiteRun
             prevMouse = mouse;
             mouse = Mouse.GetState();
             if (Pressed(Keys.M)) { muted = !muted; ApplyVolume(); }
+            if (Pressed(Keys.V)) { Taunts.Enabled = !Taunts.Enabled; if (!Taunts.Enabled) Taunts.Clear(); }
+            Taunts.Update(dt);
             if (Pressed(Keys.H)) { Director.Enabled = !Director.Enabled; Sfx.Tick(); }
 
             if (state == State.Title)
@@ -380,6 +384,7 @@ namespace FrostbiteRun
                     if (level.Player.Dead)
                     {
                         state = State.Dead; stateTime = 0f; deathMsg = level.DeathReason; deaths++;
+                        Taunts.OnDeath(levelIndex, deathMsg);
                         if (settings.Rumble && padIndex >= 0) { Rumble(0.8f); rumbleTime = 0.35f; }
                     }
                     else if (level.Completed)
@@ -389,6 +394,7 @@ namespace FrostbiteRun
                         Director.OnComplete();
                         done[levelIndex] = true; SaveProgress();
                         if (state == State.Win) Sfx.Win(); else Sfx.Complete();
+                        Taunts.OnComplete();
                     }
                     break;
                 case State.Dead:
@@ -479,6 +485,7 @@ namespace FrostbiteRun
                 Gfx.ScreenRect(0, 0, Gfx.W, Gfx.H, new Color(0.02f, 0.04f, 0.1f, 0.45f));
                 Gfx.Text("You died", Gfx.W / 2f, 220, 12, new Color(1f, 0.42f, 0.42f), 1);
                 Gfx.Text(deathMsg, Gfx.W / 2f, 330, 4, new Color(0.9f, 0.95f, 1f), 1);
+                if (Taunts.Visible) Gfx.Text("\"" + Taunts.Line + "\"", Gfx.W / 2f, 372, 3, new Color(1f, 0.78f, 0.4f), 1);
                 if (stateTime > 0.7f) Gfx.Text("Press Space or R to try again", Gfx.W / 2f, 410, 4, Color.White, 1);
             }
             else if (state == State.Complete)
