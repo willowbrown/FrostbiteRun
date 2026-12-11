@@ -47,6 +47,8 @@ namespace FrostbiteRun
         readonly List<Vector2> spikes = new List<Vector2>();
         readonly List<Icicle> icicles = new List<Icicle>();
         readonly List<Flake> flakes = new List<Flake>();
+        public IReadOnlyList<Icicle> IcicleList { get { return icicles; } }
+        public IReadOnlyList<Flake> FlakeList { get { return flakes; } }
         readonly List<Particle> parts = new List<Particle>();
         readonly List<Stain> stains = new List<Stain>();
         readonly List<SnowDot> snow = new List<SnowDot>();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Microsoft.Xna.Framework;
 
@@ -88,6 +89,43 @@ namespace FrostbiteRun
             return res;
         }
 
+
+        /// <summary>For the playtest bot: one representative working jump macro for every platform-to-platform crossing.</summary>
+        public static Dictionary<(int, int), Playtest.Step> Edges(LevelDef def, out List<RectF> platsOut, out int groundCountOut)
+        {
+            var w = new World { LevelEnd = def.LevelEnd };
+            foreach (var g in def.Ground) w.Ground.Add(new RectF(g.X, g.X + g.W, g.Y, g.Y - 14f));
+            foreach (var l in def.Ledges) w.Ledges.Add(new RectF(l.X, l.X + l.W, l.Y, l.Y - 0.3f));
+            var spikes = new List<Vector2>();
+            foreach (var s in def.Spikes) for (int i = 0; i < s.N; i++) spikes.Add(new Vector2(s.X + i * 0.55f, s.Y));
+            var plats = new List<RectF>(); plats.AddRange(w.Ground); plats.AddRange(w.Ledges);
+            platsOut = plats; groundCountOut = w.Ground.Count;
+
+            var found = new Dictionary<(int, int), List<Playtest.Step>>();
+            var player = new Player();
+            for (int a = 0; a < plats.Count; a++)
+            {
+                var r = plats[a];
+                for (float x = r.X0 + 0.3f; x <= r.X1 - 0.3f + 0.001f; x += 0.4f)
+                    foreach (int dir in Dirs) foreach (int ja in JumpAt) foreach (int hold in Hold) foreach (int da in DoubleAt)
+                    {
+                        if (ja < 0 && da < 0 && hold != 99) continue;
+                        int b = Simulate(player, w, plats, spikes, x, r.Top, dir, ja, hold, da);
+                        if (b < 0 || b == a) continue;
+                        if (!found.TryGetValue((a, b), out var list)) found[(a, b)] = list = new List<Playtest.Step>();
+                        list.Add(new Playtest.Step { X = x, Dir = dir, Ja = ja, Hold = hold, Da = da, To = b });
+                    }
+            }
+            // per crossing choose the jump style that works from the most spots, started from the middle of those spots
+            var result = new Dictionary<(int, int), Playtest.Step>();
+            foreach (var kv in found)
+            {
+                var best = kv.Value.GroupBy(s => (s.Dir, s.Ja, s.Hold, s.Da)).OrderByDescending(g => g.Count()).First()
+                                   .OrderBy(s => s.X).ToList();
+                result[kv.Key] = best[best.Count / 2];
+            }
+            return result;
+        }
         /// <summary>Plays one macro (hold a direction, jump / double-jump at fixed frames). Returns the platform landed on, or -1.</summary>
         static int Simulate(Player p, World w, List<RectF> plats, List<Vector2> spikes, float x, float top, int dir, int jumpAt, int hold, int doubleAt)
         {

@@ -151,7 +151,7 @@ namespace FrostbiteRun
                 def.Icicles.Add(from + (to - from) * (k + 0.5f) / icicles + R(-1f, 1f));
 
             // ---- exploding snowflakes
-            def.DeadlyEvery = Lerp(5f, 0.8f, d);
+            def.DeadlyEvery = Lerp(8f, 1.6f, d);
 
             // ---- ceiling height clears the tallest ledge
             float maxTop = 2.8f;
