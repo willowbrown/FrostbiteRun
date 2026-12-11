@@ -394,14 +394,14 @@ namespace FrostbiteRun
                         Director.OnComplete();
                         done[levelIndex] = true; SaveProgress();
                         if (state == State.Win) Sfx.Win(); else Sfx.Complete();
-                        Taunts.OnComplete();
+                        Taunts.OnComplete(state == State.Win);
                     }
                     break;
                 case State.Dead:
                     if (stateTime > 0.7f && confirm) LoadLevel(levelIndex);
                     break;
                 case State.Complete:
-                    if (stateTime > 1.5f) LoadLevel(levelIndex + 1);
+                    if (stateTime > MathF.Max(1.5f, Taunts.Hold) || (stateTime > 1.5f && confirm)) LoadLevel(levelIndex + 1);
                     break;
                 case State.Win:
                     if (stateTime > 1f && confirm) { deaths = 0; ShowTitle(0); }
@@ -491,12 +491,14 @@ namespace FrostbiteRun
             else if (state == State.Complete)
             {
                 Gfx.Text("Level complete!", Gfx.W / 2f, 250, 10, new Color(1f, 0.9f, 0.45f), 1);
+                if (Taunts.Visible) Gfx.Text("\"" + Taunts.Line + "\"", Gfx.W / 2f, 360, 3, new Color(1f, 0.55f, 0.4f), 1);
             }
             else if (state == State.Win)
             {
                 Gfx.ScreenRect(0, 0, Gfx.W, Gfx.H, new Color(0.02f, 0.04f, 0.1f, 0.55f));
                 Gfx.Text("You escaped the frost!", Gfx.W / 2f, 200, 9, new Color(1f, 0.9f, 0.45f), 1);
                 Gfx.Text("Total deaths: " + deaths, Gfx.W / 2f, 320, 5, Color.White, 1);
+                if (Taunts.Visible) Gfx.Text("\"" + Taunts.Line + "\"", Gfx.W / 2f, 270, 3, new Color(1f, 0.55f, 0.4f), 1);
                 if (stateTime > 1f) Gfx.Text("Press Space to play again", Gfx.W / 2f, 400, 4, Color.White, 1);
             }
 
